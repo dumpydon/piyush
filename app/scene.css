@@ -1,0 +1,193 @@
+/* The content stays in normal document flow. In particular, no scrolling
+   transforms enclose the original sticky video cards or their glow borders. */
+html.lenis { scroll-behavior: auto; }
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  isolation: isolate;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--background);
+}
+.scene canvas, .scene-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.scene:not([data-render="webgl"]) canvas,
+.scene[data-render="webgl"] .scene-fallback { display: none; }
+.scene[data-narrow="true"] {
+  opacity: .75;
+  mask-image: linear-gradient(to bottom, black, transparent 34vh);
+}
+
+/* No initial flash of the fallback while GPU programs compile. */
+.scene:not([data-render]) .scene-fallback { animation: scene-wait 1.6s .5s both; }
+@keyframes scene-wait { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .scene:not([data-render]) .scene-fallback { opacity: 0; }
+}
+
+/* Static glass + independent moving field when WebGL is unavailable. */
+.scene-fallback {
+  --column: 24.5rem;
+  mask-image: linear-gradient(to right,
+    #000 calc(50% - var(--column) - 160px), transparent calc(50% - var(--column) + 8px),
+    transparent calc(50% + var(--column) - 8px), #000 calc(50% + var(--column) + 160px));
+}
+.scene[data-narrow="true"] .scene-fallback { --column: 0px; }
+.scene-fallback::before, .scene-fallback::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.scene-fallback::before {
+  background:
+    radial-gradient(ellipse 45% 42% at 5% 20%, #1f42fa, transparent 80%),
+    radial-gradient(ellipse 55% 36% at 91% 12%, #4933ee, transparent 83%),
+    radial-gradient(ellipse 37% 40% at 100% 39%, #e12d73, transparent 90%),
+    radial-gradient(ellipse 46% 18% at 10% 48%, #8133e7, transparent 88%),
+    radial-gradient(ellipse 48% 53% at 90% 78%, #8d4125, transparent 91%), #120a29;
+  background-size: 100% 118vh;
+  background-position: center var(--field-y, 0px);
+  animation: float-glass 23s ease-in-out alternate infinite;
+  inset: -8vh -4vw;
+}
+.scene-fallback::after {
+  background: repeating-linear-gradient(90deg,
+    #0009, #0002 2px, #ffffff14 6px, #0001 8px, #0007 12px);
+}
+[data-theme="light"] .scene-fallback { opacity: .1; filter: saturate(.65); }
+@keyframes float-glass { to { transform: translate(3vw, 6vh); filter: hue-rotate(-32deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .scene-fallback::before { animation: none; }
+}
+
+/* The anchor is halfway between the reference column and the viewport edge.
+   Keep enough space for a fingertip when the gutters collapse on mobile. */
+.lamp-stage {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 174px;
+  z-index: 40;
+  pointer-events: none;
+  overflow: clip;
+}
+.pendant {
+  position: absolute;
+  width: 332px;
+  height: 174px;
+  top: 0;
+  right: calc(max(2.5rem, (100vw - 49rem) / 4) - 166px);
+  view-transition-name: pendant;
+  --cord-1: #8fa8ff;
+  --cord-2: #b9a0ff;
+  --cord-3: #ff92bd;
+  --cord-4: #ffae7a;
+  --glass-core: #fffee1;
+  --glass-wall: #fff2a5e6;
+  --glass-edge: #ffb443b5;
+  --glass-rim: #fff9d9;
+  --glass-stroke: #fff7cc;
+  --wire: #896037;
+}
+.pendant polyline { stroke-width: 1.15; opacity: .72; }
+.theme-toggle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(144px, 66px);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  border-radius: 50%;
+  border: 0;
+  cursor: grab;
+  pointer-events: auto;
+  user-select: none;
+  touch-action: none;
+}
+.theme-toggle:active { cursor: grabbing; }
+.theme-toggle:focus-visible { outline: 2px solid var(--foreground); outline-offset: 3px; }
+.theme-toggle::before {
+  content: "";
+  position: absolute;
+  inset: -28px;
+  background: radial-gradient(circle at 50% 54%, #ffdb7391, #ffb53730 31%, transparent 68%);
+  transition: opacity .16s;
+}
+.bulb {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 2px 5px #ffc337a8);
+}
+.filament { stroke: #b46921; filter: drop-shadow(0 0 1px #fff); }
+.theme-toggle[data-armed] .bulb { filter: drop-shadow(0 0 8px #ffbd3f); }
+[data-theme="light"] .pendant {
+  --cord-1: #2f4fd6;
+  --cord-2: #6a3fd1;
+  --cord-3: #b8295f;
+  --cord-4: #a84a12;
+  --glass-core: #ffffff64;
+  --glass-wall: #eff7fb94;
+  --glass-edge: #a9b9c4a6;
+  --glass-rim: #e1eaffc2;
+  --glass-stroke: #67737f;
+  --wire: #615649;
+}
+[data-theme="light"] .pendant polyline { stroke-width: 1.25; opacity: .85; }
+[data-theme="light"] .theme-toggle::before { opacity: 0; }
+[data-theme="light"] .bulb { filter: drop-shadow(1px 2px 2px #43250838); }
+[data-theme="light"] .filament { stroke: #6a4823; filter: none; }
+
+/* A single circular wipe, not the default pair of cross-fades.
+   The hanging switch is a separate snapshot above both layers. */
+::view-transition-old(root), ::view-transition-new(root),
+::view-transition-group(pendant), ::view-transition-new(pendant) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; }
+[data-theme="dark"]::view-transition-old(root) { z-index: 3; }
+::view-transition-group(pendant) { z-index: 4; }
+::view-transition-old(pendant) { display: none; }
+
+/* Preserve the original card widths and glow halos while easing from the
+   narrower hero into the project column. Clip overflow, never the cards. */
+main { overflow-x: clip; }
+.projects-section::before {
+  content: "";
+  position: absolute;
+  inset: -10rem -10rem 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to right, transparent, var(--background) 10rem,
+    var(--background) calc(100% - 10rem), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 10rem);
+  opacity: .84;
+}
+.projects-heading {
+  background: none;
+  isolation: isolate;
+}
+.projects-heading::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -3rem -8rem 0;
+  background: linear-gradient(to bottom, transparent, var(--background) 3rem, var(--background) 80%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 8rem, black calc(100% - 8rem), transparent);
+}
+
+/* Keep the entire 44px target clear of the two-line name on short phones.
+   Crop only the upper length of wire, not the interaction or the typography. */
+@media (max-width: 600px) and (max-height: 620px) {
+  .pendant { top: -2rem; }
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "piyush",
+  "workers_dev": true,
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-08-23",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "VISITORS_DB",
+      "database_name": "piyush-visitors",
+      "database_id": "5eaad30e-0215-407f-b571-c3dfb695fdf8",
+      "migrations_dir": "migrations/visitors"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1320" height="336" viewBox="0 0 1320 336" role="img" aria-labelledby="title description">
+  <title id="title">Piyush Agarwal · Software Engineer</title>
+  <desc id="description">Portfolio of Piyush Agarwal, based in New Delhi, India. A stack of illuminated cards carries the portfolio’s P monogram.</desc>
+  <defs>
+    <clipPath id="frame"><rect width="1320" height="336" rx="24"/></clipPath>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="11" cy="11" r="1" fill="#a8acc7" opacity=".16"/>
+    </pattern>
+    <radialGradient id="ambient">
+      <stop stop-color="#6449bf" stop-opacity=".33"/>
+      <stop offset="1" stop-color="#181532" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="face" x2=".9" y2="1">
+      <stop stop-color="#30284f"/>
+      <stop offset=".46" stop-color="#17152b"/>
+      <stop offset="1" stop-color="#342869"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".96" y2=".34">
+      <stop stop-color="#ebddff"/>
+      <stop offset=".34" stop-color="#8c64ff"/>
+      <stop offset=".75" stop-color="#b09afa"/>
+      <stop offset="1" stop-color="#eedbff"/>
+    </linearGradient>
+    <linearGradient id="letter" x2=".85" y2=".6">
+      <stop stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#c6b4ff"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-80%" width="200%" height="260%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+    <filter id="edge" x="-50%" y="-80%" width="200%" height="260%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+    <path id="card" d="M-194-9 -21-85Q0-94 21-85L194-9Q215 0 194 9L21 85Q0 94-21 85L-194 9Q-215 0-194-9Z"/>
+    <path id="rail" d="M-204 0V6Q-204 11-194 15L-21 91Q0 100 21 91L194 15Q204 11 204 6V0"/>
+    <path id="cross" d="M-6 0H6M0-6V6"/>
+    <path id="monogram" d="M18 48V16h14.3c8.4 0 13.7 4.1 13.7 11.3 0 7.4-5.5 11.7-14.1 11.7h-5.8v9H18Zm8.1-16h5.5c4.3 0 6.4-1.5 6.4-4.6 0-3-2.1-4.4-6.2-4.4h-5.7v9Z"/>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1320" height="336" fill="#08090d"/>
+    <ellipse cx="998" cy="114" rx="487" ry="377" fill="url(#ambient)"/>
+    <rect width="1320" height="336" fill="url(#dots)"/>
+    <g transform="translate(1040 122)" fill="none" stroke-linejoin="round">
+      <path d="M-390-82 186 171M-390 82 186-171M390-82 -186 171M390 82 -186-171M0-122V214" stroke="#a69ccf" stroke-opacity=".18" stroke-dasharray="4 7"/>
+      <g stroke="#b8afec" stroke-opacity=".65" stroke-width="1.5">
+        <use xlink:href="#cross" x="-210" y="-72"/>
+        <use xlink:href="#cross" x="210" y="-72"/>
+        <use xlink:href="#cross" x="-210" y="166"/>
+        <use xlink:href="#cross" x="210" y="166"/>
+      </g>
+      <g transform="translate(0 92)" stroke="#39e5bc">
+        <use xlink:href="#card" stroke-width="10" opacity=".55" filter="url(#glow)"/>
+        <use xlink:href="#rail" fill="#0a3837" stroke-width="1.5"/>
+        <use xlink:href="#card" fill="#0e2429" stroke-width="2"/>
+        <use xlink:href="#card" stroke-width="3" filter="url(#edge)"/>
+        <use xlink:href="#card" stroke="#a3ffe3" stroke-width="1.25"/>
+      </g>
+      <g transform="translate(0 46)" stroke="#499fff">
+        <use xlink:href="#card" stroke-width="13" opacity=".75" filter="url(#glow)"/>
+        <use xlink:href="#rail" fill="#0e2b58" stroke-width="1.5"/>
+        <use xlink:href="#card" fill="#111f3f" stroke-width="2"/>
+        <use xlink:href="#card" stroke-width="3" filter="url(#edge)"/>
+        <use xlink:href="#card" stroke="#b1d8ff" stroke-width="1.25"/>
+      </g>
+      <g stroke="#986bff">
+        <use xlink:href="#card" stroke-width="15" opacity=".75" filter="url(#glow)"/>
+        <use xlink:href="#rail" fill="#392784" stroke-width="1.5"/>
+        <use xlink:href="#card" fill="url(#face)" stroke-width="2"/>
+        <use xlink:href="#card" stroke-width="4" filter="url(#edge)"/>
+        <use xlink:href="#card" stroke="url(#rim)" stroke-width="2"/>
+        <use xlink:href="#card" transform="scale(.89)" stroke="#c5b5ff" stroke-opacity=".3"/>
+      </g>
+      <g transform="matrix(2.98 -1.31 2.98 1.31 -186 1)">
+        <use xlink:href="#monogram" y="1" fill="#9671fa"/>
+        <use xlink:href="#monogram" fill="url(#letter)"/>
+      </g>
+    </g>
+    <g font-family="Helvetica Neue, Arial, sans-serif">
+      <path d="M66 80H109" stroke="#a594ff" stroke-width="4"/>
+      <text x="126" y="87" font-family="Menlo, Consolas, monospace" font-size="21" letter-spacing="4" fill="#b9afff">PORTFOLIO</text>
+      <text x="60" y="197" font-size="98" font-weight="700" letter-spacing="-4.5" fill="#f5f5fa">Piyush Agarwal</text>
+      <text x="66" y="263" font-size="32" letter-spacing="-.7" fill="#c5c5d4">Software Engineer<tspan dx="20" fill="#7768ff">/</tspan><tspan dx="20" fill="#a5a6b9">New Delhi, India</tspan></text>
+    </g>
+  </g>
+</svg>
