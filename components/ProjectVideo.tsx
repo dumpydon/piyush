@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import type { Project } from "@/data/projects";
+import { prepareVideo } from "./prepareVideo";
 
 export function ProjectVideo({ media, decorative = false }: { media: Project["media"]; decorative?: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -12,49 +13,57 @@ export function ProjectVideo({ media, decorative = false }: { media: Project["me
     const video = videoRef.current;
     if (!video || !media.videoSrc) return;
 
-    const source = media.videoSrc;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const step = video.closest<HTMLElement>(".project-step");
-    let nearby = false;
+    const stack = step?.closest<HTMLElement>(".project-stack");
+    let visible = false;
     let disposed = false;
+
+    const available = () => {
+      const behindModal = document.body.classList.contains("modal-open") && !video.closest("dialog[open]");
+      return visible && !reducedMotion.matches && !document.hidden && !behindModal &&
+        !step?.dataset.covered && !stack?.dataset.scrolling;
+    };
 
     function updatePlayback() {
       if (!video) return;
-      const behindModal = document.body.classList.contains("modal-open") && !video.closest("dialog[open]");
-      if (!nearby || reducedMotion.matches || document.hidden || behindModal || step?.dataset.covered === "true") {
+      if (!available()) {
         video.pause();
         if (reducedMotion.matches) delete video.dataset.playing;
         return;
       }
 
-      // Defer the video request until its card approaches the viewport.
-      if (!video.getAttribute("src")) video.src = source;
+      if (!video.paused) return;
       video.muted = true;
       void video.play().then(() => {
         // A scroll can cover the card while an asynchronous play request settles.
-        if (disposed || step?.dataset.covered === "true" || document.hidden ||
-          (document.body.classList.contains("modal-open") && !video.closest("dialog[open]"))) video.pause();
-      }).catch(() => {
+        if (disposed || !available()) video.pause();
+      }).catch((error) => {
+        if (error instanceof DOMException && error.name === "AbortError") return;
         // Autoplay can be blocked by a device's power/data policy; retain the poster.
         if (!disposed) delete video.dataset.playing;
       });
     }
 
     const observer = new IntersectionObserver(([entry]) => {
-      nearby = entry.isIntersecting;
+      visible = entry.isIntersecting;
       updatePlayback();
-    }, { rootMargin: "240px 0px", threshold: 0 });
+    });
     observer.observe(video);
+
+    const preload = prepareVideo(video, reducedMotion);
 
     const modalObserver = new MutationObserver(updatePlayback);
     modalObserver.observe(document.body, { attributes: true, attributeFilter: ["class"] });
     if (step) modalObserver.observe(step, { attributes: true, attributeFilter: ["data-covered"] });
+    if (stack) modalObserver.observe(stack, { attributes: true, attributeFilter: ["data-scrolling"] });
     reducedMotion.addEventListener("change", updatePlayback);
     document.addEventListener("visibilitychange", updatePlayback);
 
     return () => {
       disposed = true;
       observer.disconnect();
+      preload.disconnect();
       modalObserver.disconnect();
       reducedMotion.removeEventListener("change", updatePlayback);
       document.removeEventListener("visibilitychange", updatePlayback);
@@ -79,9 +88,9 @@ export function ProjectVideo({ media, decorative = false }: { media: Project["me
         className={`${mediaClassName} project-video`}
         width={media.width ?? 1600}
         height={media.height ?? 1178}
+        src={media.videoSrc}
         poster={media.src}
         preload="none"
-        autoPlay
         muted
         loop
         playsInline

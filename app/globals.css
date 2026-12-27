@@ -156,6 +156,10 @@ img, svg { display: block; }
 .projects-heading h2 { letter-spacing: -.065em; margin: .2rem 0 0; font-size: clamp(2.3rem, 5vw, 4.75rem); font-weight: 400; line-height: .95; }
 .projects-instruction { color: var(--text-faint); letter-spacing: .06em; padding-bottom: .35rem; font-family: "Geist Mono", monospace; font-size: .62rem; }
 
+/* Equal rows give every sticky card the same release point at the footer,
+   even when a film or wrapped text sets the tallest intrinsic height. */
+.project-stack, .project-step { display: grid; grid-template-columns: minmax(0, 1fr); }
+.project-stack { grid-auto-rows: 1fr; }
 .project-step {
   --step-spacing: clamp(5rem, 17vh, 10rem);
   --step-top: 10.2rem;
@@ -166,7 +170,8 @@ img, svg { display: block; }
   --glow-edge-opacity: .32;
   padding-bottom: var(--project-step-gap);
   position: sticky;
-  top: var(--step-top);
+  --pin: min(var(--step-top), 100svh - var(--card-height, 0px) - .75rem);
+  top: var(--pin);
   isolation: isolate;
   /* Keep the entire sticky card in one stable compositing group while scrolling. */
   transform: translateZ(0);
@@ -178,7 +183,7 @@ img, svg { display: block; }
 @supports (top: round(nearest, 1rem, 1px)) {
   .project-step {
     --project-step-gap: round(nearest, var(--step-spacing), 1px);
-    top: round(nearest, var(--step-top), 1px);
+    top: round(nearest, var(--pin), 1px);
   }
 }
 .projects-heading, .project-card { height: calc-size(auto, round(up, size, 1px)); }
@@ -251,7 +256,7 @@ img, svg { display: block; }
 }
 .project-step[data-highlighted="true"] > .project-rim { opacity: 1; }
 .project-card:focus-visible { outline: 3px solid var(--card-accent); outline-offset: 3px; }
-.project-layout { min-height: inherit; grid-template-columns: minmax(0, 1.5fr) minmax(21rem, .9fr); display: grid; position: relative; z-index: 2; background: inherit; }
+.project-layout { height: 100%; min-height: inherit; grid-template-columns: minmax(0, 1.5fr) minmax(21rem, .9fr); display: grid; position: relative; z-index: 2; background: inherit; }
 .project-visual {
   background: radial-gradient(circle at 50% 45%, var(--card-accent), transparent 48%), var(--surface-visual);
   border-right: 1px solid #ffffff14;
@@ -260,14 +265,17 @@ img, svg { display: block; }
   position: relative;
   overflow: hidden;
 }
-.image-cover { width: 102.5%; height: 102.5%; max-width: none; object-fit: cover; position: absolute; inset: -1.25%; transition: transform .75s cubic-bezier(.2,.8,.2,1), filter .75s; }
+.image-cover { width: 102.5%; height: 102.5%; max-width: none; object-fit: cover; position: absolute; inset: -1.25%; }
 .image-cover.image-contain { width: 100%; height: 100%; inset: 0; object-fit: contain; padding: 1rem; background: var(--surface-visual); }
 .modal-preview .image-contain { padding-top: 4.75rem; }
-.image-contain ~ .project-visual-shade, .image-contain ~ .modal-image-shade { background: none; }
-.project-step[data-highlighted="true"] .project-visual > img { filter: saturate(1.05); transform: scale(1.025); }
+.image-contain ~ .project-visual-shade, .project-loop-contain ~ .project-visual-shade, .image-contain ~ .modal-image-shade { background: none; }
+/* Zoom the poster and the loop as a unit. Animating a filter directly on a
+   paused video still asks Chrome to paint that video on every frame. */
+.project-loop { position: absolute; inset: 0; }
+.project-visual > :is(img, .project-loop) { transition: transform .75s cubic-bezier(.2,.8,.2,1), filter .75s; }
+.project-step[data-highlighted] .project-visual > :is(img, .project-loop) { filter: saturate(1.05); transform: scale(1.025); }
 .project-video { display: block; pointer-events: none; opacity: 0; }
 .project-video[data-playing="true"] { opacity: 1; }
-.project-step[data-highlighted="true"] .project-visual > video { filter: saturate(1.05); transform: scale(1.025); }
 @media (prefers-reduced-motion: reduce) {
   .project-video[data-playing="true"] { opacity: 0; }
 }
@@ -279,27 +287,40 @@ img, svg { display: block; }
 .project-header { display: block; }
 .project-meta { color: var(--text-faint); font-family: "Geist Mono", monospace; letter-spacing: .1em; text-transform: uppercase; align-items: center; gap: .8rem; margin: 0; font-size: .63rem; display: flex; }
 .project-meta > span:first-child { border: 1px solid var(--line); border-radius: 999px; place-items: center; width: 1.75rem; height: 1.75rem; display: grid; }
-.project-title { letter-spacing: -.07em; text-wrap: balance; margin-top: 2.5rem; font-size: clamp(2.7rem, 4.6vw, 5rem); font-weight: 620; line-height: .94; transition: color .28s; display: block; }
-/* Keep the title's color fade on a small, stable layer separate from the
-   zooming image or video. Fully covered titles no longer need that layer. */
-.project-step:not([data-covered]) .project-title { transform: translateZ(0); }
+.project-title { letter-spacing: -.07em; text-wrap: balance; margin-top: 2.5rem; font-size: clamp(2.7rem, 4.6vw, 5rem); font-weight: 620; line-height: .94; display: block; }
+/* Crossfade two aligned inks. Neither the glyphs nor the adjacent logo and
+   badge have to be repainted in a new color on every frame of a handoff. */
+.project-name { display: grid; width: fit-content; isolation: isolate; }
+.project-name > span { grid-area: 1 / 1; transition: opacity .28s; }
+.project-name [data-label] {
+  color: var(--card-accent);
+  opacity: 0;
+  mix-blend-mode: plus-lighter;
+  user-select: none;
+}
+.project-name [data-label]::before { content: attr(data-label); }
+.project-step[data-highlighted] .project-name > :first-child { opacity: 0; }
+.project-step[data-highlighted] .project-name [data-label] { opacity: 1; }
 .project-title-with-icon { display: flex; align-items: center; gap: .2em; }
 .project-title-icon { width: .72em; height: .72em; flex: none; }
 .project-platform-badge { display: inline-flex; align-items: center; gap: .45rem; flex: none; margin-left: .1em; padding: .55rem .7rem; border: 1px solid color-mix(in srgb, var(--card-accent) 28%, var(--line)); border-radius: .7rem; background: color-mix(in srgb, var(--card-accent) 7%, var(--surface-solid)); color: var(--text-soft); font-size: .75rem; font-weight: 500; line-height: 1; letter-spacing: normal; white-space: nowrap; }
 .project-platform-badge svg { width: clamp(1.25rem, 2vw, 1.65rem); height: clamp(1.25rem, 2vw, 1.65rem); flex: none; color: var(--foreground); }
-.project-card:is([data-project="tracelens"], [data-project="pathforge"], [data-project="woisex100"]) .project-copy { container-type: inline-size; }
-.project-card:is([data-project="tracelens"], [data-project="pathforge"], [data-project="woisex100"]) .project-title-with-icon { font-size: min(clamp(2.7rem, 4.6vw, 5rem), var(--logo-title-fit, 18.5cqi)); }
-.project-card[data-project="woisex100"], .project-modal[data-project="woisex100"] { --logo-title-fit: 17cqi; }
+.project-card:is([data-project="tracelens"], [data-project="pathforge"], .project-card-with-link) .project-copy { container-type: inline-size; }
+.project-card:is([data-project="tracelens"], [data-project="pathforge"], .project-card-with-link) .project-title-with-icon { font-size: min(clamp(2.7rem, 4.6vw, 5rem), var(--logo-title-fit, 18.5cqi)); }
+/* Use the longest name's fit limit for the whole group. On wide screens
+   the page width stops growing before the viewport-based font size does. */
+.project-card-with-link, .project-modal[data-project="woisex100"] { --logo-title-fit: 17cqi; }
 [data-project="woisex100"] .project-title-icon { object-fit: contain; border: 1px solid #442630; border-radius: .16em; background: #090608; }
-.project-step[data-highlighted="true"] .project-title { color: var(--card-accent); }
 .project-description { max-width: 32rem; color: var(--text-soft); margin-top: 1.6rem; font-size: clamp(.9rem, 1.25vw, 1.03rem); line-height: 1.65; display: block; }
 .project-footer { justify-content: space-between; align-items: end; gap: 1.5rem; margin-top: 3rem; display: flex; }
 .tech-list, .modal-tags { flex-wrap: wrap; gap: .45rem; display: flex; }
 .tech-badge { border: 1px solid var(--line); background: var(--glass); height: 1.85rem; color: var(--text-soft); font-family: "Geist Mono", monospace; border-radius: 999px; gap: .4rem; padding-inline: .72rem; font-size: .6rem; font-weight: 450; display: inline-flex; align-items: center; }
 .tech-dot { width: .4rem; height: .4rem; flex: none; border-radius: 50%; background: var(--card-accent); box-shadow: 0 0 7px color-mix(in srgb, var(--card-accent), transparent 35%); }
-.project-open { border: 1px solid var(--line); background: color-mix(in srgb, var(--card-accent), transparent 76%); border-radius: 999px; flex: none; place-items: center; width: 3.2rem; height: 3.2rem; transition: background .22s, color .22s, transform .22s; display: grid; }
+.project-open { border: 1px solid var(--line); background: color-mix(in srgb, var(--card-accent), transparent 76%); border-radius: 999px; flex: none; place-items: center; width: 3.2rem; height: 3.2rem; transition: transform .22s; display: grid; position: relative; }
 .project-open svg { width: 1rem; }
-.project-step[data-highlighted="true"] .project-open { background: var(--card-accent); color: #08090d; transform: scale(1.06); }
+.project-open-accent { position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; background: var(--card-accent); color: #08090d; opacity: 0; transition: opacity .22s; }
+.project-step[data-highlighted] .project-open { transform: scale(1.06); }
+.project-step[data-highlighted] .project-open-accent { opacity: 1; }
 
 /* Cards with an external shortcut use sibling controls, never a link in a button. */
 .project-card-with-link > .project-layout { pointer-events: none; }
@@ -315,9 +336,10 @@ img, svg { display: block; }
 
 /* Interactive launch films keep their full frame and independent controls. */
 .project-visual-with-film { display: flex; align-items: center; padding: clamp(.75rem, 1.8vw, 1.5rem); background: var(--surface-visual); }
-.project-card[data-project="glee"] .project-visual video { transform: none !important; filter: none !important; }
-.project-card[data-project="glee"] .project-title-icon { width: 1.296em; height: 1.296em; }
-:root:not([data-theme="dark"]) .project-step[data-highlighted="true"] .project-card[data-project="glee"] .project-title,
+/* Glee's PNG includes transparent padding. Keep its larger artwork centered
+   in the same .72em layout slot as the other icons on both axes. */
+.project-card[data-project="glee"] .project-title-icon { transform: translateX(-.17em) scale(1.8); }
+:root:not([data-theme="dark"]) .project-card[data-project="glee"] .project-name [data-label],
 :root:not([data-theme="dark"]) .project-modal[data-project="glee"] .modal-kicker { color: color-mix(in srgb, var(--card-accent) 40%, var(--foreground)); }
 
 .project-dialog { width: min(94vw, 92rem); max-width: none; max-height: 92svh; color: var(--foreground); background: transparent; border: 0; outline: none; margin: auto; padding: 0; overflow: visible; }
@@ -382,7 +404,7 @@ img, svg { display: block; }
 @media (max-width: 900px) {
   .project-step { --step-spacing: 14vh; --step-top: 9.5rem; }
   .project-card { min-height: auto; }
-  .project-layout { grid-template-columns: 1fr; }
+  .project-layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .project-visual { border-bottom: 1px solid #ffffff14; border-right: 0; min-height: 27rem; }
   .project-copy { min-height: 25rem; }
   .project-dialog { border-radius: 1.25rem; width: min(94vw,48rem); max-height: 94svh; overflow-y: auto; }
@@ -408,7 +430,7 @@ img, svg { display: block; }
   .project-visual { min-height: 20rem; }
   .project-copy { min-height: 25rem; padding: 1.6rem; }
   .project-title { margin-top: 1.8rem; font-size: clamp(2.5rem,12vw,3.8rem); }
-  .project-card:is([data-project="tracelens"], [data-project="pathforge"], [data-project="woisex100"]) .project-title-with-icon { font-size: min(clamp(2.5rem, 12vw, 3.8rem), var(--logo-title-fit, 18.5cqi)); }
+  .project-card:is([data-project="tracelens"], [data-project="pathforge"], .project-card-with-link) .project-title-with-icon { font-size: min(clamp(2.5rem, 12vw, 3.8rem), var(--logo-title-fit, 18.5cqi)); }
   .project-description { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
   .project-footer { align-items: center; }
   .project-open { width: 2.8rem; height: 2.8rem; }

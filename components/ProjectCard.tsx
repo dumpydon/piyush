@@ -26,7 +26,10 @@ export function ProjectCard({ project, index, onOpen }: Props) {
           </span>
         ))}
       </span>
-      <span className="project-open" aria-hidden="true"><ArrowUpRight /></span>
+      <span className="project-open" aria-hidden="true">
+        <ArrowUpRight />
+        <span className="project-open-accent"><ArrowUpRight /></span>
+      </span>
     </span>
   );
 
@@ -34,7 +37,11 @@ export function ProjectCard({ project, index, onOpen }: Props) {
     <span className="project-layout">
       <span className={project.media.film ? "project-visual project-visual-with-film" : "project-visual"}>
         {/* The media is owned by Piyush's project repositories or captured from their live demos. */}
-        {project.media.film ? <ProjectFilm project={project} /> : project.media.videoSrc ? <ProjectVideo media={project.media} decorative /> : <Image
+        {project.media.film ? <ProjectFilm project={project} /> : project.media.videoSrc ? (
+          <span className={project.media.fit === "contain" ? "project-loop project-loop-contain" : "project-loop"}>
+            <ProjectVideo media={project.media} decorative />
+          </span>
+        ) : <Image
           className={project.media.fit === "contain" ? "image-cover image-contain" : "image-cover"}
           src={project.media.src}
           alt=""
@@ -59,7 +66,10 @@ export function ProjectCard({ project, index, onOpen }: Props) {
           </span>
           <span className={project.iconSrc ? "project-title project-title-with-icon" : "project-title"}>
             {project.iconSrc ? <Image className="project-title-icon" src={project.iconSrc} alt="" aria-hidden="true" width={64} height={64} /> : null}
-            {project.title}
+            <span className="project-name">
+              <span>{project.title}</span>
+              <span aria-hidden="true" data-label={project.title} />
+            </span>
             {project.platform === "macOS" ? <span className="project-platform-badge"><Apple /><span>macOS</span></span> : null}
           </span>
           <span className="project-description">{project.description}</span>

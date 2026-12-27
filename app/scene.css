@@ -56,6 +56,15 @@ html.lenis { scroll-behavior: auto; }
   animation: float-glass 23s ease-in-out alternate infinite;
   inset: -8vh -4vw;
 }
+/* Move the already painted gradient tile behind the fixed ribs. Keep one
+   extra repeat above the viewport so the wrap point is seamless. */
+@supports (translate: 0 mod(1px, 1px)) {
+  .scene-fallback::before {
+    top: -126vh;
+    background-position: center 0;
+    translate: 0 mod(var(--field-y, 0px), 118vh);
+  }
+}
 .scene-fallback::after {
   background: repeating-linear-gradient(90deg,
     #0009, #0002 2px, #ffffff14 6px, #0001 8px, #0007 12px);

@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { Project } from "@/data/projects";
 import { Fullscreen, Pause, Play, Replay, Volume } from "./Icons";
 import styles from "./ProjectFilm.module.css";
+import { prepareVideo } from "./prepareVideo";
 
 type WebKitVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
 
@@ -56,7 +57,7 @@ export function ProjectFilm({ project }: { project: Project }) {
         pausedByUser.current = false;
         automaticPlayback.current = true;
         video.muted = true;
-        video.currentTime = 0;
+        if (video.currentTime > 0) video.currentTime = 0;
       }
 
       if (motion.matches && automaticPlayback.current) {
@@ -79,6 +80,7 @@ export function ProjectFilm({ project }: { project: Project }) {
       refresh();
     }, { threshold: [0, .1, .25] });
     observer.observe(player);
+    const preload = prepareVideo(video, motion);
 
     const modalObserver = new MutationObserver(refresh);
     modalObserver.observe(document.body, { attributes: true, attributeFilter: ["class"] });
@@ -95,6 +97,7 @@ export function ProjectFilm({ project }: { project: Project }) {
     return () => {
       disposed = true;
       observer.disconnect();
+      preload.disconnect();
       modalObserver.disconnect();
       document.removeEventListener("fullscreenchange", syncFullscreen);
       document.removeEventListener("visibilitychange", refresh);
